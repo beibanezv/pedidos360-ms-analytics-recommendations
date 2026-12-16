@@ -31,6 +31,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 @EnabledIfEnvironmentVariable(named = "P360_TEST_KAFKA", matches = "true")
 @EnabledIfEnvironmentVariable(named = "P360_TEST_ANALYTICS_URL", matches = ".+")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+    "WS_ALLOWED_ORIGINS=http://localhost:4200",
+    "CORS_ALLOWED_ORIGINS=http://localhost:4200",
     "spring.datasource.url=${P360_TEST_ANALYTICS_URL}",
     "spring.kafka.producer.value-serializer=org.springframework.kafka.support.serializer.JsonSerializer",
     "spring.kafka.producer.properties.spring.json.add.type.headers=false"
@@ -42,6 +44,8 @@ class FlujoKafkaWebSocketTest {
   @SpyBean KafkaEventos listener;
   @Autowired ObjectMapper json;
   @MockBean JwtDecoder decoder;
+  // Esta prueba de Kafka no debe escribir en las tablas de la cuenta AWS activa.
+  @MockBean software.amazon.awssdk.services.dynamodb.DynamoDbClient dynamo;
 
   @Test
   void conservaElOffsetHastaQuePostgresSeRecupere() throws Exception {

@@ -12,14 +12,17 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
 
-/** Prueba real opcional: se activa solo con una tabla de test configurada por Benjamín. */
+/** Usa DynamoDB Local salvo que se indique expresamente otro endpoint de prueba. */
 @EnabledIfEnvironmentVariable(named = "P360_TEST_DYNAMODB_TABLE", matches = ".+")
 class DynamoDbHistorialIntegracionTest {
   @Test
   void escribeUnEventoDePruebaConIdUnico() {
     String tabla = System.getenv("P360_TEST_DYNAMODB_TABLE");
     String region = System.getenv().getOrDefault("AWS_REGION", "us-east-1");
-    try (DynamoDbClient client = DynamoDbClient.builder().region(Region.of(region)).build()) {
+    try (DynamoDbClient client = DynamoDbClient.builder().region(Region.of(region))
+        .endpointOverride(java.net.URI.create(System.getenv().getOrDefault(
+            "P360_TEST_DYNAMODB_ENDPOINT", "http://127.0.0.1:58000")))
+        .build()) {
       var id = UUID.randomUUID();
       var evento = new InteraccionEvent(id, "prueba-" + id, "DETALLE_PRODUCTO", UUID.randomUUID(), Instant.now());
       new DynamoDbHistorial(client, tabla).registrar(evento);

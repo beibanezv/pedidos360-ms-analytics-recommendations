@@ -29,3 +29,9 @@ local, consume por los dos grupos y lee mÃ©tricas por un WebSocket real.
 DetÃ©n la instancia local de Analytics antes de probar: sus consumidores
 comparten los grupos con la instancia de integraciÃ³n. No lo ejecutes con Kafka
 de producciÃ³n: escribe eventos de prueba.
+
+## Pruebas de integración del EFT
+
+Para el WebSocket directo de Spring, configurar WS_ALLOWED_ORIGINS y CORS_ALLOWED_ORIGINS con http://localhost:4200. En local el primer mensaje es el ticket. En AWS el Gateway WSS recibe el ticket de un uso en la conexión y luego la acción suscribir. No registrar la URL con el ticket.
+
+FlujoKafkaWebSocketTest usa Kafka y PostgreSQL de ensayo con el cliente DynamoDB simulado. DynamoDbHistorialIntegracionTest usa P360_TEST_DYNAMODB_TABLE con la clave eventoId de tipo String y DynamoDB Local en http://127.0.0.1:58000. Para otro entorno de prueba definir P360_TEST_DYNAMODB_ENDPOINT explícitamente. Usar credenciales ficticias con DynamoDB Local.
