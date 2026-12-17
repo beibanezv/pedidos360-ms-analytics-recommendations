@@ -38,6 +38,22 @@ class AnalyticsControllerTest {
   }
 
   @Test
+  void contextoEsOptativoYUsaSoloLaIdentidadAutenticada() throws Exception {
+    var producto = new CatalogoClient.Producto(UUID.randomUUID(), "Nocturno", "Ana", "vinilo", 18990, 1, null);
+    when(service.conContexto("dueño")).thenReturn(new RecomendacionService.Seleccion(
+        List.of(producto), RecomendacionService.Criterio.CATEGORIA_RECIENTE, "vinilo"));
+
+    mvc.perform(get("/recomendaciones").param("conContexto", "true"))
+        .andExpect(status().isUnauthorized());
+    mvc.perform(get("/recomendaciones").param("conContexto", "true").param("usuarioId", "otro")
+        .with(jwt().jwt(j -> j.claim("oid", "dueño"))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.criterio").value("CATEGORIA_RECIENTE"))
+        .andExpect(jsonPath("$.categoria").value("vinilo"))
+        .andExpect(jsonPath("$.productos[0].id").value(producto.id().toString()));
+  }
+
+  @Test
   void soloAdminObtieneTicket() throws Exception {
     mvc.perform(post("/metricas/ticket").with(jwt())).andExpect(status().isForbidden());
     mvc.perform(post("/metricas/ticket").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_Admin"))

@@ -20,10 +20,16 @@ class AnalyticsController {
     this.tickets = tickets;
   }
 
-  @GetMapping("/recomendaciones")
+  @GetMapping(value = "/recomendaciones", params = "conContexto!=true")
   ResponseEntity<List<CatalogoClient.Producto>> recomendaciones(@AuthenticationPrincipal Jwt jwt) {
     return ResponseEntity.ok().cacheControl(CacheControl.noStore())
         .body(recomendaciones.para(IdentityConfig.usuario(jwt)));
+  }
+
+  @GetMapping(value = "/recomendaciones", params = "conContexto=true")
+  ResponseEntity<RecomendacionService.Seleccion> recomendacionesConContexto(@AuthenticationPrincipal Jwt jwt) {
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        .body(recomendaciones.conContexto(IdentityConfig.usuario(jwt)));
   }
 
   @PostMapping("/metricas/ticket")
